@@ -3,6 +3,7 @@ import NewsItems from './NewsItems';
 import Spinner from './Spinner';
 import PropTypes from 'prop-types';
 import InfiniteScroll from 'react-infinite-scroll-component';
+import { fetchTopHeadlines } from '../services/newsApi';
 
 export class News extends Component {
     static defaultProps = {
@@ -36,58 +37,6 @@ export class News extends Component {
         document.title = `${this.capitalizeFirstLetter(this.props.category)} - NewsMonkey`;
     }
 
-    async getNewsData(pageToFetch = 1) {
-        const queryParams = `country=${this.props.country}&category=${this.props.category}&page=${pageToFetch}&pageSize=${this.props.pageSize}`;
-        const configuredUrl = process.env.REACT_APP_API_URL || '/api/news';
-        
-        // Target endpoint construction
-        let primaryUrl = `${configuredUrl}?${queryParams}`;
-        
-        // Try primary URL first
-        try {
-            let response = await fetch(primaryUrl);
-            let text = await response.text();
-
-            // If response is HTML (e.g., CRA dev server fallback HTML index page when proxy port is down)
-            if (text.trim().startsWith('<') || !response.ok) {
-                // In local dev, try direct port 5000 if primary relative path failed or returned HTML
-                if (window.location.hostname === 'localhost' && !primaryUrl.includes('localhost:5000')) {
-                    const localBackendUrl = `http://localhost:5000/api/news?${queryParams}`;
-                    const localRes = await fetch(localBackendUrl);
-                    if (localRes.ok) {
-                        const localText = await localRes.text();
-                        if (!localText.trim().startsWith('<')) {
-                            return JSON.parse(localText);
-                        }
-                    }
-                }
-                
-                if (text.trim().startsWith('<')) {
-                    throw new Error('Backend proxy returned HTML instead of JSON. Ensure the Express server (node server.js) is running on port 5000.');
-                }
-            }
-
-            return JSON.parse(text);
-        } catch (err) {
-            // Secondary attempt for localhost if fetch thrown network error
-            if (window.location.hostname === 'localhost' && !primaryUrl.includes('localhost:5000')) {
-                try {
-                    const localBackendUrl = `http://localhost:5000/api/news?${queryParams}`;
-                    const localRes = await fetch(localBackendUrl);
-                    if (localRes.ok) {
-                        const localText = await localRes.text();
-                        if (!localText.trim().startsWith('<')) {
-                            return JSON.parse(localText);
-                        }
-                    }
-                } catch (fallbackErr) {
-                    // Ignore fallback error and throw main error
-                }
-            }
-            throw err;
-        }
-    }
-
     async updateNews(pageToFetch = 1) {
         try {
             if (this.props.setProgress) {
@@ -99,21 +48,23 @@ export class News extends Component {
                 this.props.setProgress(30);
             }
 
-            const parsedData = await this.getNewsData(pageToFetch);
+            const data = await fetchTopHeadlines({
+                category: this.props.category,
+                country: this.props.country,
+                lang: 'en',
+                page: pageToFetch,
+                max: this.props.pageSize
+            });
 
             if (this.props.setProgress) {
                 this.props.setProgress(70);
             }
 
-            if (parsedData.status === 'error') {
-                throw new Error(parsedData.message || 'Failed to retrieve news items.');
-            }
-
-            const fetchedArticles = Array.isArray(parsedData.articles) ? parsedData.articles : [];
+            const fetchedArticles = Array.isArray(data.articles) ? data.articles : [];
 
             this.setState({
                 articles: fetchedArticles,
-                totalResults: typeof parsedData.totalResults === 'number' ? parsedData.totalResults : fetchedArticles.length,
+                totalResults: typeof data.totalResults === 'number' ? data.totalResults : fetchedArticles.length,
                 loading: false,
                 error: null,
                 page: pageToFetch
@@ -123,14 +74,14 @@ export class News extends Component {
                 this.props.setProgress(100);
             }
         } catch (err) {
-            console.error('Error fetching news:', err);
+            console.error('Error fetching news:', err.message);
             if (this.props.setProgress) {
                 this.props.setProgress(100);
             }
             this.setState({
                 articles: [],
                 loading: false,
-                error: err.message || 'Unable to connect to news service. Please ensure backend server is running.'
+                error: err.message || 'Failed to load news articles from GNews.'
             });
         }
     }
@@ -142,21 +93,26 @@ export class News extends Component {
     fetchMoreData = async () => {
         const nextPage = this.state.page + 1;
         try {
-            const parsedData = await this.getNewsData(nextPage);
-            if (parsedData.status === 'error') return;
+            const data = await fetchTopHeadlines({
+                category: this.props.category,
+                country: this.props.country,
+                lang: 'en',
+                page: nextPage,
+                max: this.props.pageSize
+            });
 
-            const newArticles = Array.isArray(parsedData.articles) ? parsedData.articles : [];
+            const newArticles = Array.isArray(data.articles) ? data.articles : [];
 
             this.setState(prevState => {
                 const currentArticles = Array.isArray(prevState.articles) ? prevState.articles : [];
                 return {
                     articles: currentArticles.concat(newArticles),
-                    totalResults: typeof parsedData.totalResults === 'number' ? parsedData.totalResults : currentArticles.length + newArticles.length,
+                    totalResults: typeof data.totalResults === 'number' ? data.totalResults : currentArticles.length + newArticles.length,
                     page: nextPage
                 };
             });
         } catch (err) {
-            console.error('Error fetching more news:', err);
+            console.error('Error fetching more news:', err.message);
         }
     };
 
@@ -171,7 +127,7 @@ export class News extends Component {
                     NewsMonkey - Top {this.capitalizeFirstLetter(this.props.category)} Headlines
                 </h1>
 
-                {/* Error Banner State */}
+                {/* Error State Banner */}
                 {this.state.error && (
                     <div className="container my-4">
                         <div className="alert alert-danger text-center shadow-sm" role="alert">
@@ -179,7 +135,7 @@ export class News extends Component {
                             <p>{this.state.error}</p>
                             <hr />
                             <button
-                                className="btn btn-outline-danger btn-sm me-2"
+                                className="btn btn-outline-danger btn-sm"
                                 onClick={() => this.updateNews(1)}
                             >
                                 🔄 Retry Loading
@@ -226,11 +182,11 @@ export class News extends Component {
                                             <NewsItems
                                                 title={element.title ? element.title : ''}
                                                 description={element.description ? element.description : ''}
-                                                imageUrl={element.urlToImage}
+                                                imageUrl={element.image || element.imageUrl || element.urlToImage}
                                                 newsUrl={element.url}
                                                 author={element.author}
                                                 date={element.publishedAt}
-                                                source={element.source?.name || 'Unknown'}
+                                                source={element.source?.name || 'GNews'}
                                             />
                                         </div>
                                     );
