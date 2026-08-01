@@ -1,70 +1,212 @@
-# Getting Started with Create React App
+# 📰 NewsMonkey - React & Express News Application
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A modern, responsive news web application built with **React** and **Node.js / Express**. NewsMonkey delivers real-time top headlines across multiple categories (General, Business, Entertainment, Health, Science, Sports, Technology) with infinite scroll, progress loading bars, server-side caching, and secure API key management.
 
-## Available Scripts
+---
 
-In the project directory, you can run:
+## ✨ Features
 
-### `npm start`
+- 📑 **Category News**: Browse news across 7 categories (General, Business, Entertainment, Health, Science, Sports, Technology).
+- ♾️ **Infinite Scroll**: Seamlessly load more articles as you scroll.
+- ⚡ **15-Minute Server-Side In-Memory Cache**: Caches GNews responses to reduce API quota usage and provide instant page loads.
+- 🛡️ **429 Rate-Limit Defense**: Automatic stale cache and fallback content protection against API rate limits.
+- 🔒 **Secure API Proxy**: Keeps GNews API key hidden on the server, avoiding browser CORS issues and key exposure.
+- 🎨 **Responsive UI**: Built with Bootstrap 5 cards, badge pills, fallback image handling, and top progress loading bar.
+- 🚀 **Production-Ready**: Configured for effortless deployment on **Render**, **Vercel**, or **Netlify**.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+---
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## 🏗️ Architecture Overview
 
-### `npm test`
+```text
+[ React Frontend (Render / Vercel / Localhost:3000) ]
+                        │
+                        │  GET /api/news (CORS Allowed)
+                        ▼
+    [ Express Backend Proxy (Render / Localhost:5000) ]
+                        │
+                        │  Server-to-Server GET + GNEWS_API_KEY
+                        ▼
+            [ GNews API (gnews.io) ]
+```
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+---
 
-### `npm run build`
+## 📁 Project Structure
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```text
+newsapp/
+ ├── backend/
+ │    ├── server.js          # Express proxy server with CORS, caching, & GNews integration
+ │    ├── package.json       # Backend dependencies (express, cors, dotenv, axios)
+ │    ├── .env               # Backend environment variables (GNEWS_API_KEY, PORT)
+ │    └── .env.example       # Template environment variables for backend
+ ├── src/
+ │    ├── components/
+ │    │    ├── Navbar.js     # Responsive Bootstrap navigation bar
+ │    │    ├── News.js       # Main news feed component with infinite scroll
+ │    │    ├── NewsItems.js  # Individual news card component
+ │    │    └── Spinner.js    # Loading spinner animation component
+ │    ├── services/
+ │    │    └── newsApi.js    # Centralized API service calling backend proxy
+ │    ├── App.js             # Client-side router configuration
+ │    └── index.js           # React entry point
+ ├── public/                 # Static assets & HTML template
+ ├── .env                    # Frontend environment variables (REACT_APP_BACKEND_URL)
+ └── package.json            # React frontend dependencies & build scripts
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+---
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## 🛠️ Tech Stack
 
-### `npm run eject`
+- **Frontend**: React 19, React Router v7, React Infinite Scroll Component, React Top Loading Bar, Bootstrap 5.
+- **Backend**: Node.js, Express, Axios, CORS, Dotenv.
+- **API**: GNews API (`https://gnews.io/api/v4/top-headlines`).
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+---
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## 🚀 Getting Started
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+### Prerequisites
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+- Node.js (v16 or higher)
+- npm (v8 or higher)
 
-## Learn More
+### Installation
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+1. **Clone the repository**:
+   ```bash
+   git clone https://github.com/your-username/newsapp.git
+   cd newsapp
+   ```
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+2. **Install Frontend Dependencies**:
+   ```bash
+   npm install
+   ```
 
-### Code Splitting
+3. **Install Backend Dependencies**:
+   ```bash
+   cd backend
+   npm install
+   cd ..
+   ```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+---
 
-### Analyzing the Bundle Size
+## 🔑 Environment Variables Setup
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+### 1. Backend Environment Setup (`backend/.env`)
+Create a `.env` file in the `backend/` directory:
+```env
+PORT=5000
+GNEWS_API_KEY=your_gnews_api_key_here
+FRONTEND_URL=https://newsapp-ka77.onrender.com
+```
 
-### Making a Progressive Web App
+### 2. Frontend Environment Setup (`.env`)
+Create a `.env` file in the root directory:
+```env
+REACT_APP_BACKEND_URL=http://localhost:5000
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+---
 
-### Advanced Configuration
+## 💻 Running the Application Locally
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+### Method 1: Run Backend and Frontend Separately
 
-### Deployment
+**Terminal 1 (Start Backend Proxy)**:
+```bash
+cd backend
+npm start
+```
+*Backend runs on `http://localhost:5000`*
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+**Terminal 2 (Start React Frontend)**:
+```bash
+npm start
+```
+*Frontend runs on `http://localhost:3000`*
 
-### `npm run build` fails to minify
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+## 📦 Building for Production
+
+To create an optimized production build of the React frontend:
+
+```bash
+npm run build
+```
+
+The compiled output will be generated in the `build/` directory.
+
+---
+
+## 🌐 Deployment Instructions
+
+### Deploy Backend to Render (Web Service)
+
+1. Log into [Render Dashboard](https://dashboard.render.com/) and click **New +** -> **Web Service**.
+2. Connect your GitHub repository.
+3. Configure settings:
+   - **Root Directory**: `backend`
+   - **Build Command**: `npm install`
+   - **Start Command**: `node server.js`
+4. Set Environment Variables:
+   - `GNEWS_API_KEY` = `your_gnews_api_key`
+   - `FRONTEND_URL` = `https://your-frontend-url.onrender.com`
+5. Deploy and copy your backend URL (e.g. `https://newsapp-backend.onrender.com`).
+
+### Deploy Frontend to Render (Static Site) or Vercel
+
+1. Create a **Static Site** on Render (or import repository in Vercel).
+2. Configure settings:
+   - **Build Command**: `npm run build`
+   - **Publish Directory**: `build`
+3. Set Environment Variable:
+   - `REACT_APP_BACKEND_URL` = `https://newsapp-backend.onrender.com`
+
+---
+
+## 📡 API Reference
+
+### `GET /api/news`
+
+Proxies request to GNews API.
+
+#### Query Parameters:
+
+| Parameter | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `category` | `string` | `general` | Category (`general`, `business`, `entertainment`, `health`, `science`, `sports`, `technology`) |
+| `country` | `string` | `us` | 2-letter country code (e.g., `us`, `in`, `gb`) |
+| `lang` | `string` | `en` | 2-letter language code |
+| `page` | `number` | `1` | Page number |
+| `max` | `number` | `5` | Number of articles per request |
+
+#### Example Response:
+```json
+{
+  "status": "ok",
+  "totalResults": 100,
+  "articles": [
+    {
+      "title": "Sample Article Title",
+      "description": "Article summary...",
+      "url": "https://example.com/news/1",
+      "imageUrl": "https://example.com/image.jpg",
+      "publishedAt": "2026-08-01T12:00:00Z",
+      "author": "CNN",
+      "source": { "name": "CNN", "url": "https://cnn.com" }
+    }
+  ]
+}
+```
+
+---
+
+## 📝 License
+
+This project is open source and available under the [MIT License](LICENSE).
